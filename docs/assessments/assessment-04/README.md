@@ -1,0 +1,4 @@
+# Assessment 04: Patient, Staff & Department Management
+- **Implementation:** [patient.routes.ts](file:///c:/Users/saurabh/OneDrive/Desktop/project_3/apps/api/src/modules/patients/patient.routes.ts), [staff.routes.ts](file:///c:/Users/saurabh/OneDrive/Desktop/project_3/apps/api/src/modules/staff/staff.routes.ts), [department.routes.ts](file:///c:/Users/saurabh/OneDrive/Desktop/project_3/apps/api/src/modules/departments/department.routes.ts).
+- **Controls:** Synthetic MRN registration, pagination/filtering, admin-only staff/department creation, doctor panel scoping.
+- **Verified Tests:** [auth_security.test.ts](file:///c:/Users/saurabh/OneDrive/Desktop/project_3/apps/api/src/tests/auth_security.test.ts) & [clinical_ops.test.ts](file:///c:/Users/saurabh/OneDrive/Desktop/project_3/apps/api/src/tests/clinical_ops.test.ts).

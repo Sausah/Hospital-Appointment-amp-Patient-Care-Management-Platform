@@ -1,0 +1,67 @@
+{
+  "info": {
+    "_postman_id": "a7b4f9c2-2026-4d01-8891-medicore0001",
+    "name": "MediCore Healthcare Platform API (Synthetic)",
+    "description": "Postman collection covering Auth, Patients, Staff, Departments, Schedules, Appointments, Encounters, Diagnoses, Prescriptions, Lab Orders, Billing, Consents, Audit Logs, FHIR Mock, Notifications, and Incidents.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:4000/api/v1" },
+    { "key": "accessToken", "value": "" },
+    { "key": "refreshToken", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Auth - Login",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/auth/login",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"doctor.cardio@medicore.synthetic\",\n  \"password\": \"MediCore#Synthetic2026!\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Auth - Refresh",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/auth/refresh",
+        "body": { "mode": "raw", "raw": "{\n  \"refreshToken\": \"{{refreshToken}}\"\n}" }
+      }
+    },
+    {
+      "name": "Patients - List",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+        "url": "{{baseUrl}}/patients?page=1&limit=20"
+      }
+    },
+    {
+      "name": "Appointments - Book",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "url": "{{baseUrl}}/appointments",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"patientId\": \"<patient-uuid>\",\n  \"doctorId\": \"<doctor-staff-uuid>\",\n  \"departmentId\": \"<dept-uuid>\",\n  \"startAt\": \"2026-12-20T10:00:00.000Z\",\n  \"endAt\": \"2026-12-20T10:30:00.000Z\",\n  \"reason\": \"Routine cardiology follow-up\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Audit Logs - List (Admin)",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+        "url": "{{baseUrl}}/audit-logs?page=1&limit=20"
+      }
+    }
+  ]
+}

@@ -1,0 +1,4 @@
+# Assessment 10: Immutable Audit Logging & Incident Management
+- **Implementation:** [audit.service.ts](file:///c:/Users/saurabh/OneDrive/Desktop/project_3/apps/api/src/modules/audit-logs/audit.service.ts), [audit.routes.ts](file:///c:/Users/saurabh/OneDrive/Desktop/project_3/apps/api/src/modules/audit-logs/audit.routes.ts), [incident.routes.ts](file:///c:/Users/saurabh/OneDrive/Desktop/project_3/apps/api/src/modules/incidents/incident.routes.ts), [post_migrate_security.sql](file:///c:/Users/saurabh/OneDrive/Desktop/project_3/apps/api/prisma/sql/post_migrate_security.sql).
+- **Controls:** Append-only PostgreSQL trigger blocking `UPDATE`/`DELETE`, admin-only audit query, PHI metadata sanitization, incident triage state machine.
+- **Verified Tests:** [auth_security.test.ts](file:///c:/Users/saurabh/OneDrive/Desktop/project_3/apps/api/src/tests/auth_security.test.ts).

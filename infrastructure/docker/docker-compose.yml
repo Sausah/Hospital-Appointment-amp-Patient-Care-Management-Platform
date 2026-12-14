@@ -1,0 +1,91 @@
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    container_name: medicore-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-medicore}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change_me_local_postgres_password}
+      POSTGRES_DB: ${POSTGRES_DB:-medicore_db}
+    ports:
+      - "5432:5432"
+    volumes:
+      - medicore_pgdata:/var/lib/postgresql/data
+      - ../database/init-pgvector.sql:/docker-entrypoint-initdb.d/01-init-pgvector.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-medicore} -d ${POSTGRES_DB:-medicore_db}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    container_name: medicore-redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build:
+      context: ../..
+      dockerfile: infrastructure/docker/Dockerfile.api
+    container_name: medicore-api
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      NODE_ENV: development
+      DATABASE_URL: postgresql://${POSTGRES_USER:-medicore}:${POSTGRES_PASSWORD:-change_me_local_postgres_password}@postgres:5432/${POSTGRES_DB:-medicore_db}?schema=public
+      REDIS_URL: redis://redis:6379
+      API_PORT: 4000
+      CORS_ORIGIN: http://localhost:3000
+      ANALYTICS_URL: http://analytics:8000
+      JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET:-dev_only_replace_with_32_char_access_secret_key}
+      JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET:-dev_only_replace_with_32_char_refresh_secret_key}
+      INTERNAL_SERVICE_SECRET: ${INTERNAL_SERVICE_SECRET:-dev_only_replace_with_32_char_internal_secret}
+      FHIR_MODE: local_mock
+      NOTIFICATION_TRANSPORT: sandbox
+    ports:
+      - "4000:4000"
+
+  analytics:
+    build:
+      context: ../..
+      dockerfile: infrastructure/docker/Dockerfile.analytics
+    container_name: medicore-analytics
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-medicore}:${POSTGRES_PASSWORD:-change_me_local_postgres_password}@postgres:5432/${POSTGRES_DB:-medicore_db}
+      JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET:-dev_only_replace_with_32_char_access_secret_key}
+      INTERNAL_SERVICE_SECRET: ${INTERNAL_SERVICE_SECRET:-dev_only_replace_with_32_char_internal_secret}
+      API_INTERNAL_URL: http://api:4000
+      AI_PROVIDER: ${AI_PROVIDER:-mock_deterministic}
+      AI_ENABLED: ${AI_ENABLED:-true}
+    ports:
+      - "8000:8000"
+
+  web:
+    build:
+      context: ../..
+      dockerfile: infrastructure/docker/Dockerfile.web
+    container_name: medicore-web
+    depends_on:
+      - api
+      - analytics
+    environment:
+      NEXT_PUBLIC_API_URL: http://localhost:4000/api/v1
+      NEXT_PUBLIC_ANALYTICS_URL: http://localhost:8000/api/v1
+    ports:
+      - "3000:3000"
+
+volumes:
+  medicore_pgdata:

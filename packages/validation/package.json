@@ -1,0 +1,27 @@
+{
+  "name": "@medicore/validation",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "lint": "eslint src"
+  },
+  "dependencies": {
+    "@medicore/shared-types": "*",
+    "zod": "^3.24.2"
+  },
+  "devDependencies": {
+    "@medicore/config": "*",
+    "typescript": "^5.8.2"
+  }
+}

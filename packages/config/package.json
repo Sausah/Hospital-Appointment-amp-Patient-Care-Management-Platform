@@ -1,0 +1,9 @@
+{
+  "name": "@medicore/config",
+  "version": "1.0.0",
+  "private": true,
+  "files": [
+    "tsconfig.base.json",
+    "eslint.config.mjs"
+  ]
+}

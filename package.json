@@ -1,0 +1,35 @@
+{
+  "name": "medicore",
+  "version": "1.0.0",
+  "private": true,
+  "description": "MediCore — Hospital, Appointment & Patient Care Management Platform",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev:api": "npm --workspace=@medicore/api run dev",
+    "dev:web": "npm --workspace=@medicore/web run dev",
+    "build": "npm run build:packages && npm --workspace=@medicore/api run build && npm --workspace=@medicore/web run build",
+    "build:packages": "npm --workspace=@medicore/shared-types run build && npm --workspace=@medicore/validation run build",
+    "lint": "npm --workspaces --if-present run lint",
+    "typecheck": "npm --workspaces --if-present run typecheck",
+    "test": "npm --workspaces --if-present run test",
+    "db:generate": "npm --workspace=@medicore/api run db:generate",
+    "db:migrate": "npm --workspace=@medicore/api run db:migrate",
+    "db:seed": "npm --workspace=@medicore/api run db:seed"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.22.0",
+    "eslint": "^9.22.0",
+    "typescript": "^5.8.2",
+    "typescript-eslint": "^8.26.1"
+  },
+  "engines": {
+    "node": ">=20.0.0",
+    "npm": ">=10.0.0"
+  },
+  "dependencies": {
+    "wsl": "^1.0.0"
+  }
+}

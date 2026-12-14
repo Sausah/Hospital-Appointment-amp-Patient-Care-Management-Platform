@@ -1,0 +1,74 @@
+name: MediCore CI
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+
+jobs:
+  node-quality-and-tests:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_USER: medicore
+          POSTGRES_PASSWORD: ci_test_password_only
+          POSTGRES_DB: medicore_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U medicore -d medicore_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+      - run: npm ci
+      - run: npm run build:packages
+      - run: npm --workspace=@medicore/api run db:generate
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm run test
+        env:
+          DATABASE_URL: postgresql://medicore:ci_test_password_only@localhost:5432/medicore_test?schema=public
+          REDIS_URL: redis://localhost:6379
+          JWT_ACCESS_SECRET: ci_only_access_secret_min_32_characters_long
+          JWT_REFRESH_SECRET: ci_only_refresh_secret_min_32_characters_long
+          INTERNAL_SERVICE_SECRET: ci_only_internal_secret_min_32_characters
+
+  python-analytics-and-ai:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Install Python dependencies
+        working-directory: apps/analytics
+        run: |
+          python -m pip install --upgrade pip
+          pip install ".[dev]"
+      - name: Run Ruff & Pytest
+        working-directory: apps/analytics
+        env:
+          AI_PROVIDER: mock_deterministic
+          JWT_ACCESS_SECRET: ci_only_access_secret_min_32_characters_long
+        run: |
+          ruff check app tests
+          pytest -v

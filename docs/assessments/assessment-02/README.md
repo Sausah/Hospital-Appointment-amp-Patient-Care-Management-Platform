@@ -1,0 +1,4 @@
+# Assessment 02: Auth, JWT Lifecycle & Session Revocation
+- **Implementation:** [auth.service.ts](file:///c:/Users/saurabh/OneDrive/Desktop/project_3/apps/api/src/modules/auth/auth.service.ts), [auth.routes.ts](file:///c:/Users/saurabh/OneDrive/Desktop/project_3/apps/api/src/modules/auth/auth.routes.ts), [tokens.ts](file:///c:/Users/saurabh/OneDrive/Desktop/project_3/apps/api/src/lib/tokens.ts), [redis.ts](file:///c:/Users/saurabh/OneDrive/Desktop/project_3/apps/api/src/lib/redis.ts).
+- **Controls:** Argon2id password hashing, 5-attempt lockout, SHA-256 hashed refresh tokens with rotation & reuse detection (revokes entire token family + user sessions), JTI revocation on logout.
+- **Verified Tests:** [auth_security.test.ts](file:///c:/Users/saurabh/OneDrive/Desktop/project_3/apps/api/src/tests/auth_security.test.ts) (password validation invalid-input, refresh token reuse failure-path, 5-attempt lockout, logout JTI revocation).

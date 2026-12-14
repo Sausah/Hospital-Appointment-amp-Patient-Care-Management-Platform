@@ -1,0 +1,4 @@
+# Assessment 09: Consent Management & Privacy Controls
+- **Implementation:** [consent.routes.ts](file:///c:/Users/saurabh/OneDrive/Desktop/project_3/apps/api/src/modules/consents/consent.routes.ts), [authorizePatient.ts](file:///c:/Users/saurabh/OneDrive/Desktop/project_3/apps/api/src/middleware/authorizePatient.ts), [logger.ts](file:///c:/Users/saurabh/OneDrive/Desktop/project_3/apps/api/src/lib/logger.ts).
+- **Controls:** Granular scope grants (`CLINICAL_READ`, `LAB_READ`, `BILLING_READ`, `AI_ASSIST`, `FHIR_EXPORT`), expiry & revocation, PHI redaction in logs and audit metadata.
+- **Verified Tests:** [auth_security.test.ts](file:///c:/Users/saurabh/OneDrive/Desktop/project_3/apps/api/src/tests/auth_security.test.ts) & [clinical_ops.test.ts](file:///c:/Users/saurabh/OneDrive/Desktop/project_3/apps/api/src/tests/clinical_ops.test.ts).

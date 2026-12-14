@@ -1,0 +1,4 @@
+# Assessment 13: RAG Pipeline & Vector Search
+- **Implementation:** [embeddings.py](file:///c:/Users/saurabh/OneDrive/Desktop/project_3/apps/analytics/app/ai/rag/embeddings.py), [pipeline.py](file:///c:/Users/saurabh/OneDrive/Desktop/project_3/apps/analytics/app/ai/rag/pipeline.py), [repository.py](file:///c:/Users/saurabh/OneDrive/Desktop/project_3/apps/analytics/app/db/repository.py).
+- **Controls:** `pgvector` cosine similarity search filtered by `access_roles` (`%s = ANY(kd.access_roles)`) and `department_id`, plus mandatory `AI_ASSIST` consent verification for patient-scoped queries and IDOR prevention.
+- **Verified Tests:** [test_analytics_and_ai.py](file:///c:/Users/saurabh/OneDrive/Desktop/project_3/apps/analytics/tests/test_analytics_and_ai.py) (`test_rag_role_and_consent_isolation`, `test_ai_golden_evaluation_regression_dataset`).

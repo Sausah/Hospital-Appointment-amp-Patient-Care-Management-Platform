@@ -1,0 +1,39 @@
+name: Security & AI Evaluation
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+
+jobs:
+  security-and-contracts:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+      - run: npm ci
+      - run: npm run build:packages
+      - run: npm --workspace=@medicore/api run db:generate
+      - run: npm --workspace=@medicore/api run test -- src/tests/auth_security.test.ts
+      - run: node --test tests/integration/cross_service_contract.test.mjs tests/security/security_matrix_check.test.mjs
+
+  ai-evaluation:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Install analytics deps & run AI evaluation regression
+        working-directory: apps/analytics
+        env:
+          AI_PROVIDER: mock_deterministic
+          JWT_ACCESS_SECRET: ci_only_access_secret_min_32_characters_long
+        run: |
+          python -m pip install --upgrade pip
+          pip install ".[dev]"
+          pytest tests/test_analytics_and_ai.py -v

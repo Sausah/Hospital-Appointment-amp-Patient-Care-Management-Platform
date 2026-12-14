@@ -1,0 +1,25 @@
+FROM node:22-alpine AS base
+WORKDIR /app
+COPY package.json package-lock.json* ./
+COPY packages/config/package.json packages/config/
+COPY packages/shared-types/package.json packages/shared-types/
+COPY packages/validation/package.json packages/validation/
+COPY apps/api/package.json apps/api/
+RUN npm ci --workspace=@medicore/api --workspace=@medicore/shared-types --workspace=@medicore/validation --workspace=@medicore/config || npm install
+COPY packages ./packages
+COPY apps/api ./apps/api
+RUN npm --workspace=@medicore/shared-types run build \
+ && npm --workspace=@medicore/validation run build \
+ && npm --workspace=@medicore/api run db:generate \
+ && npm --workspace=@medicore/api run build
+
+FROM node:22-alpine AS runner
+WORKDIR /app
+ENV NODE_ENV=production
+COPY --from=base /app/node_modules ./node_modules
+COPY --from=base /app/packages ./packages
+COPY --from=base /app/apps/api/dist ./apps/api/dist
+COPY --from=base /app/apps/api/prisma ./apps/api/prisma
+COPY --from=base /app/apps/api/package.json ./apps/api/package.json
+EXPOSE 4000
+CMD ["node", "apps/api/dist/server.js"]
